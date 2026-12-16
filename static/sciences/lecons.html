@@ -73,8 +73,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
 /* Vidéo & Scénario */
 .vbox{position:relative;width:100%;aspect-ratio:16/9;max-height:290px;border-radius:14px;border:2px dashed var(--border);background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.2rem;gap:.55rem;overflow:hidden}
 .vbox[hidden]{display:none}
-.vbox.has-media{border-style:solid;padding:0;background:#000}
-.vbox iframe,.vbox video{width:100%;height:100%;border:0}
+.vbox.has-media{border-style:solid;padding:0;background:#080B14;max-height:none}
+.vbox iframe,.vbox video{width:100%;height:100%;border:0;display:block}
 .play-ico{width:54px;height:54px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:1.35rem}
 .vbox p{margin:0;max-width:480px;font-size:.9rem;color:var(--muted)}
 .script-box{margin-top:.95rem;background:var(--soft);border:1px solid var(--border);border-radius:14px;padding:.95rem}
@@ -483,17 +483,23 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
     ];
   }
 
+  var VIDEO_BANK = {
+    mtc1: { url: 'media/discriminant-taha.mp4', poster: 'media/discriminant-taha-poster.jpg' }
+  };
+
   function adaptVilleLesson(vl, all) {
     var subj = inferSubject(vl.id);
     var lvl = inferLevel(vl.id);
     var hasParaSim = (vl.id === 'mtc1' || vl.id === 'mtc3' || vl.id === 'm1b2');
+    var media = VIDEO_BANK[vl.id] || null;
     return {
       id: vl.id,
       icon: vl.icon || '📘',
       title: vl.fr.t,
       subject: subj,
       level: lvl,
-      videoUrl: '',
+      videoUrl: media ? media.url : '',
+      videoPoster: media ? media.poster : '',
       interactiveTool: hasParaSim ? 'parabola' : null,
       script: [
         { time: '00:00', text: 'Idée clé : ' + vl.fr.idea },
@@ -596,6 +602,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
       if (yt) {
         var ifr = document.createElement('iframe');
         ifr.src = 'https://www.youtube-nocookie.com/embed/' + yt[1];
+        ifr.referrerPolicy = 'strict-origin-when-cross-origin';
         ifr.allowFullscreen = true;
         vb.appendChild(ifr);
       } else {
@@ -603,6 +610,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
         v.controls = true;
         v.playsInline = true;
         v.preload = 'metadata';
+        if (current.videoPoster) v.poster = current.videoPoster;
         v.src = current.videoUrl;
         v.addEventListener('error', function () { vb.hidden = true; });
         vb.appendChild(v);
