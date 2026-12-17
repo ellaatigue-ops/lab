@@ -2,7 +2,7 @@
    - Ne met en cache que les requêtes GET de la même origine (jamais de POST ni de domaines tiers).
    - Pages HTML : réseau d'abord, repli sur le cache hors-ligne.
    - Ressources statiques (JS, CSS, JSON, images) : cache d'abord + mise à jour silencieuse. */
-const CACHE = 'le-labo-v1';
+const CACHE = 'le-labo-v2';
 const PRECACHE = [
   './',
   './index.html',
